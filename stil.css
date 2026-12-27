@@ -116,3 +116,11 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.ing
 .pick.pizza{background:#c2301c}.pick.brot{background:#7a4218}
 .hero .big.xs{max-width:78%}
 .logrow:has(.erst){flex-wrap:wrap}.logrow:has(.erst) .r{flex:1 1 calc(100% - 66px)}.logrow .erst{margin-left:auto}
+/* iPhone vom Home-Bildschirm: Platz für Uhr (oben) und Home-Strich (unten). Fester Farbstreifen hinter der Uhr, sonst legt iOS dort
+   einen hellen, verschwommenen Streifen über den Kopf. Gleiche Einstellung wie in alerts_web (viewport-fit=cover, black-translucent). */
+:root{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
+#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:var(--so);background:var(--a);pointer-events:none}
+#app{padding-top:var(--so);padding-bottom:calc(92px + var(--su))}
+.hero{margin-top:calc(-1*var(--so));padding-top:calc(16px + var(--so))}.hero .art{top:calc(var(--so) - 34px)}
+#sheet{max-height:min(88dvh,calc(100dvh - var(--so) - 24px))}#sb{padding-bottom:calc(32px + var(--su))}#toast{bottom:calc(96px + var(--su))}
+.kkopf{padding-top:calc(14px + var(--so))}#kit{padding-bottom:calc(40px + var(--su))}

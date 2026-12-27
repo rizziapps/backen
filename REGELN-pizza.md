@@ -234,7 +234,7 @@ passiert: beim Zurück-Knopf im Hefe-Kasten und bei "+ Phase" im Vorteig. Ein El
 setzt — der Küchenmodus brauchte darum eigene `env(safe-area-inset-*)`, sonst lag sein
 SCHLIESSEN-Knopf unter Statusleiste und Dynamic Island und war nicht erreichbar. Sein
 Kopf ist zusätzlich `sticky`, damit der Ausgang nach der Zutatenliste nicht weg ist.
-**Kein `viewport-fit=cover`** im Viewport-Meta, und das ist die wichtigste Zeile in
+(**Überholt seit 27.12.2026, siehe `CLAUDE.md`.** Galt für die alte App:) **Kein `viewport-fit=cover`** im Viewport-Meta, und das ist die wichtigste Zeile in
 diesem Absatz. Das Attribut legt den Inhalt unter die Statusleiste und erzwingt überall
 `env(safe-area-inset-*)`-Rechnerei — die sich im Home-Bildschirm-Modus anders verhält
 als im Browser und dort nicht nachprüfbar ist. Ohne das Attribut legt iOS die Seite

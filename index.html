@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Backen</title>
-<!-- KEIN viewport-fit=cover: am iPhone geprüft (alter Teigplaner), sonst liegt der Kopf unter der Statusleiste -->
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- viewport-fit=cover gehört zu den Abständen --so/--su am Ende von stil.css; eins ohne das andere geht schief -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Pizzateig und Brot planen, Gare im Blick, Küchenmodus.">
 <meta name="theme-color" content="#c2301c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Backen">
 <link rel="apple-touch-icon" href="bilder/icon-180.png"><link rel="icon" href="bilder/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="stil.css">
 </head><body data-k="pizza">
-<div id="app"><main id="m"></main></div>
+<div id="oben"></div><div id="app"><main id="m"></main></div>
 <nav aria-label="Bereiche"><div id="nav"></div></nav>
 <div id="dim"></div><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="stt"><div id="sh"></div><div id="sb"></div></section>
 <div id="kit" role="dialog" aria-modal="true" aria-label="Küchenmodus"><div class="in"><div class="kkopf"><button class="pill" data-kzu data-kx>Schließen</button></div><div id="kin"></div></div></div>
