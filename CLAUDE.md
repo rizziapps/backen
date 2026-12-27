@@ -20,7 +20,9 @@ als Karte von unten, Leiste unten (Start ganz links). Kein Durchscrollen.
 - Die Panes bleiben im Dokument und werden in die Karte gehängt, nicht neu gebaut. Felder mit Fokus nie neu bauen, nie `.value`
   setzen (`focusIn(box) && typing()`). `viewport-fit=cover` + `black-translucent` + Abstände `--so`/`--su`
   + Farbstreifen `#oben` gehören zusammen (wie in `alerts_web`, dort am Gerät gut). Ohne cover: verschwommener heller Streifen hinter
-  der Uhr und Home-Strich auf der Leiste (Screenshot vom Nutzer, 27.12.2026).
+  der Uhr und Home-Strich auf der Leiste (Screenshot vom Nutzer, 27.12.2026). Der Statusleisten-Stil
+  wird vermutlich nur beim Ablegen auf dem Home-Bildschirm gelesen: bei schon abgelegten Apps blieb `--so` 0, darum ist `#oben` mindestens 8px hoch
+  (iOS soll die Farbe davon nehmen; am iPhone noch nicht bestätigt).
 - Kalender: Safari = Download, Home-Bildschirm = Teilen-Leiste (am iPhone mit der alten App geprüft).
 - Ein Pizzateig und ein Brot dürfen gleichzeitig laufen, je Art nur einer.
 - Speicher: `backen_pizza` (Rezepte), `_last` (Plan, laufender Teig), `_log`; `backen_brot`, `_rez`, `_log`.
