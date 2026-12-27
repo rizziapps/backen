@@ -1,0 +1,36 @@
+# backen — Pizza und Brot in einer App
+
+Nutzer: Laurent (Deutsch, Du-Form, iPhone vom Home-Bildschirm). Repo der Organisation rizziapps, öffentlich wegen GitHub Pages.
+Änderungen direkt auf `main`. Keine Schlüssel oder Daten committen.
+Am 27.12.2026 neu gebaut aus `pizza.html` und `brot.html` (strakekine/panini-wm-2026). Die alten Dateien bleiben dort unverändert.
+**Vorgabe: Funktionen nicht ändern, nur einfacher und schöner** — am Anfang Pizza oder Brot, Kacheln mit Symbolen, Einzelheiten
+als Karte von unten, Leiste unten (Start ganz links). Kein Durchscrollen.
+**Vor Änderungen am Rechnen lesen:** `REGELN-pizza.md` (Gärmodell, Hefe-Anker, Sollwerte), `REGELN-brot.md` (Planer, Auffrischen).
+
+| Datei | Was |
+|---|---|
+| `index.html` | Gerüst und Karteninhalte: `<template id="t-pizza\|t-brot\|t-cloud">`, je Karte ein `.pane[data-pane]` (`data-i` Symbol, `data-t` Titel) |
+| `huelle.js` | `HU`: Tabs, Karten, Kacheln, Nachfragen (`HU.frage`, `HU.eingabe` statt `confirm`/`prompt`), Speicherung, `FASSUNG` (bei jeder Änderung hochzählen) |
+| `pizza.js`, `brot.js` | `PIZZA`, `BROT`: Rechenteil wörtlich aus den alten Apps, die Marken (`Gärmodell`, `===== Logik` …) braucht der Test |
+| `stil.css` | Farben je Art über `body[data-k]`, hell und dunkel |
+| `cloud.js` | Kopie aus `rizziapps/turnier`, dort ändern und herkopieren; `test/speicher-worker.mjs` = Kopie von dessen `cloud/worker.js` |
+| `sw.js` | offline: erst Netz (3 s), dann Zwischenspeicher. Neue Datei → in `DATEIEN` eintragen |
+
+## Regeln
+- Die Panes bleiben im Dokument und werden in die Karte gehängt, nicht neu gebaut. Felder mit Fokus nie neu bauen, nie `.value`
+  setzen (`focusIn(box) && typing()`). Kein `viewport-fit=cover`.
+- Kalender: Safari = Download, Home-Bildschirm = Teilen-Leiste (am iPhone mit der alten App geprüft).
+- Ein Pizzateig und ein Brot dürfen gleichzeitig laufen, je Art nur einer.
+- Speicher: `backen_pizza` (Rezepte), `_last` (Plan, laufender Teig), `_log`; `backen_brot`, `_rez`, `_log`.
+- Umzug: Sicherungsdatei der alten Apps unter Speicherung → Sicherungsdatei laden. Zweimal laden verdoppelt nichts.
+
+## Cloud
+Regeln im `CLAUDE.md` von `rizziapps/turnier`. App-Name `backen`, Dokumente `pizza`, `pizza-rezepte`, `pizza-log`, `brot`, `brot-rez`,
+`brot-log`. Protokolle und Rezepte liegen dort als Objekt nach Schlüssel (nicht als Liste), damit Einträge zweier Geräte beide
+bleiben. `run.tid` ist je Teig zufällig: zwei verschiedene laufende Teige werden nie gemischt. Stand 27.12.2026: Worker vom Nutzer
+noch nicht eingerichtet, gegen echtes Cloudflare nicht geprüft.
+
+## Tests (alle vier vor jedem Push, laufen parallel)
+`node test/modell.mjs` · `node test/brot.mjs` · `node test/cloud.mjs` (`--gegenprobe` muss anschlagen) ·
+`node test/oberflaeche.mjs [--bilder ordner]` (Playwright, ganzer Ablauf mit fester Uhrzeit, zwei Handys, Umzug, 320 px).
+Am iPhone noch nicht ausprobiert.

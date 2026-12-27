@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Backen</title>
+<!-- KEIN viewport-fit=cover: am iPhone geprüft (alter Teigplaner), sonst liegt der Kopf unter der Statusleiste -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Pizzateig und Brot planen, Gare im Blick, Küchenmodus.">
+<meta name="theme-color" content="#c2301c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Backen">
+<link rel="apple-touch-icon" href="bilder/icon-180.png"><link rel="icon" href="bilder/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head><body data-k="pizza">
+<div id="app"><main id="m"></main></div>
+<nav aria-label="Bereiche"><div id="nav"></div></nav>
+<div id="dim"></div><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="stt"><div id="sh"></div><div id="sb"></div></section>
+<div id="kit" role="dialog" aria-modal="true" aria-label="Küchenmodus"><div class="in"><div class="kkopf"><button class="pill" data-kzu data-kx>Schließen</button></div><div id="kin"></div></div></div>
+<div id="dlg" role="alertdialog" aria-modal="true" aria-label="Nachfrage"></div><div id="toast" role="status"></div>
+
+<!-- Karten für beide: Speicherung -->
+<template id="t-cloud">
+<div class="pane" data-pane="cloud" data-i="cloud" data-t="Speicherung">
+  <div id="ctext"></div>
+  <p class="lb">Ich habe einen Code</p>
+  <div class="add"><input type="text" id="ccode" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Code eingeben" aria-label="Code"><button data-x="verbinden" data-ic="check" aria-label="Verbinden"></button></div>
+  <p class="nt" id="cfehler"></p>
+  <details><summary><b>Sicherungsdatei</b><span data-ic="r"></span></summary><div>
+    <p class="nt" id="sinfo"></p>
+    <button class="go l" data-x="datei" data-ic="share">Aus Datei laden</button>
+    <button class="go l" data-x="sichern" data-ic="save">In Datei sichern</button>
+    <button class="go l" data-x="textkopie">Als Text kopieren</button>
+    <button class="go l" data-x="textrein">Text einfügen</button>
+    <input type="file" id="sdatei" accept=".json,application/json" hidden>
+  </div></details>
+</div>
+</template>
+
+<!-- ================= PIZZA ================= -->
+<template id="t-pizza">
+<div class="pane" data-pane="vor" data-i="book" data-t="Vorlage"><div class="chips" id="presets"></div>
+  <p class="nt">Setzt Teig, Vorteig, Gärplan, Teigtemperatur und Kneten. Küche, Waage und Hefesorte bleiben, wie sie sind.</p></div>
+
+<div class="pane" data-pane="zeit" data-i="clock" data-t="Wann backen?">
+  <div class="box"><label class="f v"><span class="lab">Fertig zum Backen am</span><input type="datetime-local" id="bake"></label></div>
+  <p class="lb">Oder: Zeit vorgeben, Plan vorschlagen lassen</p>
+  <div class="chips"><button class="chip" data-genh="8">8 h</button><button class="chip" data-genh="24">24 h</button><button class="chip" data-genh="48">48 h</button><button class="chip" data-genh="72">72 h</button></div>
+  <div class="box">
+    <label class="f z"><span class="lab">Ich habe … Stunden</span><input type="number" inputmode="decimal" id="genH" min="4" max="96" step="1" data-von="24"></label>
+    <label class="f z"><span class="lab">Kühlschrank °C</span><input type="number" inputmode="decimal" id="genT" min="0" max="12" step="0.5"></label>
+  </div>
+  <div id="genOut"></div>
+</div>
+
+<div class="pane" data-pane="teig" data-i="ball" data-t="Teig">
+  <div class="box">
+    <label class="f z"><span class="lab">Ballen</span><input type="number" inputmode="decimal" id="n" min="1" max="40" step="1"></label>
+    <label class="f z"><span class="lab">Gewicht je Ballen, g <b id="bwHint"></b></span><input type="number" inputmode="decimal" id="bw" min="80" max="1500" step="5" data-um="10"></label>
+    <label class="f z"><span class="lab">Wasser % <b>Hydration</b></span><input type="number" inputmode="decimal" id="h" min="45" max="90" step="0.5" data-um="1"></label>
+    <label class="f z"><span class="lab">Salz %</span><input type="number" inputmode="decimal" id="salt" min="0" max="5" step="0.1"></label>
+    <label class="f z"><span class="lab">Öl %</span><input type="number" inputmode="decimal" id="oil" min="0" max="10" step="0.5"></label>
+    <label class="f z"><span class="lab">Zucker %</span><input type="number" inputmode="decimal" id="sugar" min="0" max="10" step="0.5"></label>
+  </div>
+  <div class="box">
+    <label class="f"><span class="lab">Hefe</span><select id="yeast"><option value="fresh">Frischhefe</option><option value="instant">Trockenhefe instant</option><option value="adry">Trockenhefe aktiv</option></select></label>
+    <label class="f"><span class="lab">Mehl W-Wert</span><select id="flourW"><option value="230">200–250 schwach</option><option value="275">250–300 mittel</option><option value="325">300–350 stark</option><option value="380">über 350</option></select></label>
+  </div>
+  <details><summary><b>Weitere Einstellungen</b><span data-ic="r"></span></summary><div class="box">
+    <label class="f"><span class="lab">Waage zeigt</span><select id="scale"><option value="1">1 g</option><option value="0.1">0,1 g</option><option value="0.01">0,01 g</option></select></label>
+    <label class="f z"><span class="lab">Mehltemperatur °C</span><input type="number" inputmode="decimal" id="tflour" min="0" max="35" step="0.5"></label>
+  </div></details>
+</div>
+
+<div class="pane" data-pane="vort" data-i="jar" data-t="Vorteig"><div class="chips" id="pfChips"></div><div id="pfFields"></div><div id="pfInfo"></div></div>
+
+<div class="pane" data-pane="knet" data-i="knead" data-t="Kneten"><div class="box" id="mixSteps"></div><button class="go l" id="addMix" data-ic="plus">Knetschritt</button><div id="mixInfo"></div></div>
+
+<div class="pane" data-pane="gaer" data-i="temp" data-t="Gärplan">
+  <div class="box" id="phases"></div>
+  <button class="go l" id="addPhase" data-ic="plus">Phase hinzufügen</button>
+  <p class="lb">In Ballen teilen</p><div class="chips" id="ballChips"></div>
+  <p class="lb">Temperaturen und Behälter</p>
+  <div class="box">
+    <label class="f z"><span class="lab">Teig nach dem Kneten °C</span><input type="number" inputmode="decimal" id="ddt" min="16" max="30" step="0.5"></label>
+    <label class="f z"><span class="lab">Küche °C</span><input type="number" inputmode="decimal" id="tkitchen" min="5" max="40" step="0.5"></label>
+    <label class="f"><span class="lab">Behälter im Kühlschrank</span><select id="container"><option value="1">Kunststoffbox, zu</option><option value="0.85">Flache Ballenbox</option><option value="0.75">Metall / Blech</option></select></label>
+  </div>
+  <p class="nt">Die Kühlschranktemperatur wiegt schwerer als alles andere im Modell: pro Grad ändert sich die Hefemenge um rund 20 %, zwischen 3 und 8 °C liegt fast Faktor 2. Einmal mit Thermometer messen — Fach und Tür unterscheiden sich um mehrere Grad.</p>
+</div>
+
+<div class="pane" data-pane="zut" data-i="scale" data-t="Zutaten"><div class="box"><table class="ing" id="ing"></table></div><div id="yOvBox"></div><div id="yeastNote"></div></div>
+
+<div class="pane" data-pane="abl" data-i="list" data-t="Ablauf">
+  <div id="shiftNote"></div>
+  <div class="box steps" id="steps"></div>
+  <button class="go l" id="icsBtn" data-ic="cal">In den Kalender</button>
+  <p class="lb">Temperatur im Teig</p>
+  <div class="box tlbox"><svg class="tl" id="tl" viewBox="0 0 340 150" role="img" aria-label="Temperaturverlauf im Teig"></svg></div>
+  <details><summary><b>Was das Bild zeigt</b><span data-ic="r"></span></summary><div class="tlleg">
+    <span><i style="background:#c9a24a66"></i>Stockgare, ganzer Teig</span>
+    <span><i style="background:repeating-linear-gradient(135deg,#c9a24a66 0 3px,#c9a24acc 3px 5px)"></i>Stückgare, in Ballen</span>
+    <span><i class="d"></i>hier ballen</span><span><i class="k"></i>Kerntemperatur</span><span id="legPf"></span><span id="legNow"></span>
+    <p class="nt">Farbe = Temperatur, blau kalt bis rot warm.</p></div></details>
+</div>
+
+<div class="pane" data-pane="ein" data-i="eye" data-t="Einschätzung"><div id="msgs"></div><div class="box" id="indices"></div>
+  <details><summary><b>Was bedeuten die Zahlen?</b><span data-ic="r"></span></summary><div><p class="nt" id="ripeNote"></p>
+  <p class="nt">Alle Werte sind kalibrierte Schätzungen, keine Messungen. Hefemengen sind Startwerte mit Bandbreite — entschieden wird am Teig. Modell: Q10 = 2,3 über 15 °C, eigene Kurve darunter, Kerntemperatur nach Newton.</p></div></details></div>
+
+<div class="pane" data-pane="bel" data-i="cart" data-t="Belag und Einkauf">
+  <div class="box">
+    <label class="f z"><span class="lab">Tomaten g je Pizza</span><input type="number" inputmode="decimal" id="tTom" min="0" max="300" step="5"></label>
+    <label class="f z"><span class="lab">Mozzarella g je Pizza</span><input type="number" inputmode="decimal" id="tMoz" min="0" max="300" step="5"></label>
+  </div>
+  <div class="box"><table class="ing" id="shop"></table></div>
+  <p class="nt">Richtwerte für eine 28-cm-Pizza: 70–90 g passierte Tomaten, 80–100 g Fior di latte gut abgetropft, ein Spritzer Olivenöl, Basilikum erst nach dem Backen.</p>
+</div>
+
+<div class="pane" data-pane="link" data-i="share" data-t="Plan teilen"><p class="nt">Der Link öffnet genau diesen Plan. Ein laufender Teig wird nicht mitgeschickt.</p><button class="go" id="linkBtn" data-ic="share">Link teilen</button></div>
+
+<div class="pane" data-pane="lauf" data-i="temp" data-t="So steht der Teig"><div id="runDone"></div><div class="status" id="runStatus"></div><div id="runNow"></div></div>
+
+<div class="pane" data-pane="um" data-i="shift" data-t="Umplanen">
+  <p class="nt">Der Termin wackelt oder Du hast später geknetet als geplant? Neue Zeit eintragen. Der Rechner verrechnet, was bis jetzt an Gärung gelaufen ist, und sagt, wie es weitergeht.</p>
+  <div class="box"><label class="f v"><span class="lab">Geknetet am</span><input type="datetime-local" id="realStart"></label>
+  <label class="f v"><span class="lab">Neue Backzeit</span><input type="datetime-local" id="newBake"></label></div>
+  <div id="replanOut"></div>
+</div>
+
+<div class="pane" data-pane="fert" data-i="eye" data-t="Fertig oder nicht?">
+  <p class="lb gut">Backbereit</p><ul class="check ok">
+    <li>Fingerdruck federt langsam und unvollständig zurück</li><li>Oberfläche leicht gewölbt, glatt, kleine Blasen sichtbar</li><li>Ballen lässt sich ohne starkes Zurückschnappen öffnen</li><li>Weich und elastisch, nicht klebrig-schmierig</li></ul>
+  <p class="lb">Noch nicht so weit</p><ul class="check">
+    <li>Delle springt schnell und vollständig zurück</li><li>Oberfläche straff und glatt, kaum Blasen, Ballen steht hoch und kompakt</li><li>Zieht sich beim Öffnen sofort wieder zusammen, reißt eher in der Mitte</li><li>Fühlt sich fest an, nicht weich-nachgiebig</li></ul>
+  <p class="nt">Das ist der harmlose Fall: einfach stehen lassen und später nochmal schauen. Wärmer stellen beschleunigt, ist aber schwerer zu treffen — lieber Zeit geben.</p>
+  <p class="lb warnt">Überreif</p><ul class="check">
+    <li>Delle bleibt vollständig stehen</li><li>Oberfläche eingefallen oder runzelig, Ballen läuft flach auseinander</li><li>Klebrig, reißt beim Öffnen trotz genug Ruhezeit</li><li>Deutlich alkoholischer oder saurer Geruch</li></ul>
+  <p class="nt">Verdopplung ist kein brauchbares Ziel für Pizzateig — kalt geführte Ballen erreichen sie nie, warm geführte sind oft schon drüber.</p>
+</div>
+
+<div class="pane" data-pane="bew" data-i="star" data-t="Gebacken?">
+  <p class="nt">Wie war der Teig beim Öffnen? Der Eintrag landet mit dem ganzen Plan im Backprotokoll, und die Hefemenge für die nächsten Pläne zieht nach.</p>
+  <label class="lb" for="bakedNote">Notiz <small>später änderbar</small></label><input type="text" id="bakedNote" maxlength="300" placeholder="z. B. Rand luftig, Boden zu blass">
+  <p class="lb">Der Teig war</p>
+  <div class="drei"><button data-baked="young">zu jung</button><button data-baked="good" class="on">genau richtig</button><button data-baked="over">überreif</button></div>
+  <button class="go l" id="runDrop" data-ic="trash">Teig verwerfen, ohne Eintrag</button>
+</div>
+
+<div class="pane" data-pane="rez" data-i="book" data-t="Meine Rezepte">
+  <div id="saved"></div>
+  <p class="lb">Den jetzigen Plan als Rezept sichern</p>
+  <div class="add"><input type="text" id="recName" placeholder="Name, z. B. Napoletana 48 h" aria-label="Name"><button id="saveBtn" data-ic="check" aria-label="Rezept sichern"></button></div>
+</div>
+
+<div class="pane" data-pane="prot" data-i="clock" data-t="Backprotokoll">
+  <p class="nt" id="calHint"></p>
+  <div class="box" id="logList"></div>
+  <div class="v-norun"><details><summary><b>Ohne Startzeit nachtragen</b><span data-ic="r"></span></summary><div><p class="nt">Nimmt den Plan, der gerade unter Planen steht:</p>
+    <div class="drei"><button data-log="young">zu jung</button><button data-log="good">genau richtig</button><button data-log="over">überreif</button></div></div></details></div>
+  <p class="nt">Der Rechner zieht die Hefemenge für die nächsten Pläne nach — das ist die einzige Kalibrierung, die Deine Küche wirklich kennt. Mit ↺ wird ein Eintrag wieder zum Plan.</p>
+</div>
+</template>
+
+<!-- ================= BROT ================= -->
+<template id="t-brot">
+<div class="pane" data-pane="brez" data-i="book" data-t="Rezept"><div class="chips" id="tplChips"></div><div id="tplDesc"></div><button class="go l" data-s="imp" data-ic="plus">Eigenes Rezept hinzufügen</button></div>
+
+<div class="pane" data-pane="imp" data-i="plus" data-t="Rezept hinzufügen">
+  <ol class="howto"><li>„Anleitung kopieren“ tippen.</li><li>Einen neuen Claude-Chat öffnen, die Anleitung einfügen und darunter das Rezept: als Text, Link oder Foto aus dem Buch.</li><li>Claudes Antwort ganz kopieren, hier einfügen, „Prüfen“.</li></ol>
+  <button class="go l" id="copyPrompt" data-ic="share">Anleitung kopieren</button>
+  <textarea id="impText" rows="5" placeholder="Antwort aus dem Chat hier einfügen" aria-label="Antwort aus dem Chat" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <button class="go" id="impCheck" data-ic="check">Prüfen</button><button class="go l" id="impClear">Leeren</button>
+  <div id="impOut"></div>
+</div>
+
+<div class="pane" data-pane="bteig" data-i="scale" data-t="Teig">
+  <div class="box"><label class="f z"><span class="lab">Mehl gesamt, g</span><input id="flour" type="number" inputmode="decimal" min="200" max="3000" step="50"></label></div>
+  <div class="box"><table class="ing" id="ingTable"></table></div>
+</div>
+<div class="pane" data-pane="rzut" data-i="scale" data-t="Zutaten"><div class="box"><table class="ing" id="runIng"></table></div></div>
+
+<div class="pane" data-pane="anst" data-i="jar" data-t="Anstellgut"><div id="starterBox"></div></div>
+
+<div class="pane" data-pane="ess" data-i="clock" data-t="Wann wird gegessen?">
+  <div class="box"><label class="f v"><span class="lab">Brot auf dem Tisch am</span><input id="eatAt" type="datetime-local"></label></div>
+  <div id="genOut"></div>
+</div>
+
+<div class="pane" data-pane="babl" data-i="list" data-t="Ablauf">
+  <div class="msgs" id="planMsgs"></div>
+  <div class="box steps" id="planSteps"></div>
+  <div class="box"><label class="f v"><span class="lab">Erster Schritt um <b>leer = jetzt</b></span><input id="startAt" type="datetime-local"></label></div>
+  <button class="go l" id="startNow" data-ic="clock">Jetzt anfangen</button>
+  <button class="go l" data-kal data-ic="cal">In den Kalender</button>
+  <p class="nt">Die Uhrzeiten sind die Mitte dessen, was das Rezept angibt; daneben klein der Rahmen. Brot hält sich nicht an die Uhr — unter Backen trägst Du jeden Schritt ein, wenn Du ihn machst, und der Rest des Plans rückt nach.</p>
+</div>
+
+<div class="pane" data-pane="woche" data-i="cal" data-t="Meine Woche">
+  <p class="nt">Weg = aus dem Haus bis zurück, Arbeitsweg inklusive. Beide Felder leer = freier Tag. Der Planer legt keinen Handgriff in diese Zeiten, und den Ofen lässt er nur an, wenn Du zu Hause bist.</p>
+  <div class="box" id="weekBox"></div>
+</div>
+
+<div class="pane" data-pane="lauf" data-i="shift" data-t="Stand und Korrektur"><div id="runBox"></div></div>
+<div class="pane" data-pane="rabl" data-i="list" data-t="Ablauf"><div class="box steps" id="runSteps"></div><button class="go l" data-kal data-ic="cal">In den Kalender</button></div>
+
+<div class="pane" data-pane="bbew" data-i="star" data-t="Wie war’s?">
+  <p class="lb">Nochmal backen?</p><div class="chips"><button class="chip" data-rate="again:ja">Ja</button><button class="chip" data-rate="again:vielleicht">Vielleicht</button><button class="chip" data-rate="again:nie">Nie wieder</button></div>
+  <p class="lb">Kinder</p><div class="chips"><button class="chip" data-rate="kids:geliebt">Geliebt</button><button class="chip" data-rate="kids:okay">Okay</button><button class="chip" data-rate="kids:nein">Nicht gemocht</button></div>
+  <p class="lb">Gare — wenn Du es sagen kannst</p><div class="chips"><button class="chip" data-rate="gare:jung">Zu wenig</button><button class="chip" data-rate="gare:passt">Passt</button><button class="chip" data-rate="gare:weit">Zu viel</button></div>
+  <p class="nt">Zu wenig: dichte, feuchte Krume, Brot reißt seitlich unkontrolliert auf. Zu viel: flach und breit gelaufen, große Löcher direkt unter der Kruste.</p>
+  <textarea id="rateNote" rows="3" maxlength="300" placeholder="Notiz, z. B. „nächstes Mal 10 min länger backen“" aria-label="Notiz"></textarea>
+  <button class="go" id="finishBtn" data-ic="check">Speichern und abschließen</button>
+</div>
+
+<div class="pane" data-pane="verl" data-i="clock" data-t="Verlauf"><div id="logBox"></div></div>
+</template>
+
+<script src="cloud.js"></script><script src="huelle.js"></script><script src="pizza.js"></script><script src="brot.js"></script>
+<script>HU.start();</script>
+</body></html>
