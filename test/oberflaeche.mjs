@@ -35,11 +35,15 @@ try {
   const p = await handy(); await bild(p, "start"); await breit(p, "Start");
   // Uhr am iPhone: fester, deckender Streifen über 10px, kein black-translucent (sonst legt iOS einen Schleier darüber)
   ok(await p.evaluate(() => { const o = document.getElementById("oben"), r = o.getBoundingClientRect(), c = getComputedStyle(o); return c.position === "fixed" && r.top === 0 && r.height > 10 && r.width >= innerWidth && /^rgb\(/.test(c.backgroundColor) && !document.querySelector("[content=black-translucent]"); }), "Farbstreifen hinter der Uhr");
+  const zug = () => p.evaluate(() => [document.documentElement.style.backgroundColor, getComputedStyle(document.getElementById("oben")).backgroundColor, document.body.getBoundingClientRect().height >= innerHeight, getComputedStyle(document.body).backgroundColor]);
+  { const [h, o, voll, b] = await zug(); ok(h && h === o && voll && /^rgb\(/.test(b), "Runterziehen: Farbe des Streifens, Seite deckt sie sonst ab"); }
   const drueber = () => [...document.querySelectorAll("body *")].filter(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return e.id !== "oben" && c.position === "fixed" && c.visibility !== "hidden" && r.width && r.top < 12 && r.bottom > 0; }).map(e => e.id).join();
   ok(await p.evaluate(drueber) === "", "nichts Festes über dem Farbstreifen"); await auf(p, "cloud"); ok(await p.evaluate(drueber) === "", "auch nicht mit offener Karte"); await zu(p);
   for (const so of ["0px", "62px"]) ok(await p.evaluate(so => { document.documentElement.style.setProperty("--so", so); const r = document.querySelector("[data-s=cloud]").getBoundingClientRect(), o = document.getElementById("oben").getBoundingClientRect(); document.documentElement.style.removeProperty("--so"); return r.top >= o.bottom; }, so), "Wolke nicht unter dem Farbstreifen " + so);
   ok(/Pizza/.test(await seite(p)) && /Brot/.test(await seite(p)), "Auswahl Pizza oder Brot");
   ok(await p.evaluate(() => !localStorage.getItem("backen_konto_v1")), "Frische App legt kein Cloud-Konto an");
+  await p.click("[data-art=pizza]"); await p.waitForTimeout(100); { const [h] = await zug(); ok(h === "rgb(194, 48, 28)", "Pizza: oben rot beim Runterziehen, war " + h); }
+  await p.evaluate(() => scrollTo(0, 9999)); await p.waitForTimeout(150); ok((await zug())[0] === "", "unten wieder Seitenfarbe"); await p.click("[data-tab=start]");
   /* ---------- Pizza planen ---------- */
   await p.click("[data-art=pizza]"); await bild(p, "pizza-planen"); await breit(p, "Pizza planen"); await alleKarten(p, "pizza-planen");
   await auf(p, "vor"); await p.click("[data-preset=nap48]"); ok(/Napoletana 48 h/.test(await seite(p)), "Vorlage steht auf der Kachel");
