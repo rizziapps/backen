@@ -32,7 +32,7 @@ als Karte von unten, Leiste unten (Start ganz links). Kein Durchscrollen.
 ## Cloud
 Regeln im `CLAUDE.md` von `rizziapps/turnier`. App-Name `backen`, Dokumente `pizza`, `pizza-rezepte`, `pizza-log`, `brot`, `brot-rez`,
 `brot-log`. Protokolle und Rezepte liegen dort als Objekt nach Schlüssel (nicht als Liste), damit Einträge zweier Geräte beide
-bleiben. `run.tid` ist je Teig zufällig: zwei verschiedene laufende Teige werden nie gemischt. **Eingerichtet vom Nutzer, am 27.12.2026 live geprüft** (zwei Browser, beide Apps, ein Konto).
+bleiben. `run.tid` ist je Teig zufällig: zwei verschiedene laufende Teige werden nie gemischt. **Eingerichtet vom Nutzer, am 27.12.2026 live geprüft** (zwei Browser). **Jede App hat ihren eigenen Code** (vom Nutzer): `backen_konto_v1`.
 
 ## Tests (alle vier vor jedem Push, laufen parallel)
 `node test/modell.mjs` · `node test/brot.mjs` · `node test/cloud.mjs` (`--gegenprobe` muss anschlagen) ·

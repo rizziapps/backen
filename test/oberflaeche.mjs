@@ -34,7 +34,7 @@ try {
   /* ---------- Start ---------- */
   const p = await handy(); await bild(p, "start"); await breit(p, "Start");
   ok(/Pizza/.test(await seite(p)) && /Brot/.test(await seite(p)), "Auswahl Pizza oder Brot");
-  ok(await p.evaluate(() => !localStorage.getItem("rizzi_cloud_v1")), "Frische App legt kein Cloud-Konto an");
+  ok(await p.evaluate(() => !localStorage.getItem("backen_konto_v1")), "Frische App legt kein Cloud-Konto an");
   /* ---------- Pizza planen ---------- */
   await p.click("[data-art=pizza]"); await bild(p, "pizza-planen"); await breit(p, "Pizza planen"); await alleKarten(p, "pizza-planen");
   await auf(p, "vor"); await p.click("[data-preset=nap48]"); ok(/Napoletana 48 h/.test(await seite(p)), "Vorlage steht auf der Kachel");
