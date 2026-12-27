@@ -3,7 +3,7 @@
    { wurzel, seite(tab), sub(karte), kurz(), render(), tab(v), kueche(), kfertig(), tut(id, knopf), doks(), uebernehmen(d), leer(id, dok), sicherung(), laden(d) }
    Nur der Teil, der gerade offen ist, hängt mit seinen Karten im Dokument (sonst gäbe es doppelte ids). */
 "use strict";
-const FASSUNG = '27.12.2026 h';
+const FASSUNG = '27.12.2026 i';
 /* Gemeinsamer Speicher aller rizziapps-Apps (Repo turnier, cloud/ANLEITUNG.md). Leer = nur auf diesem Gerät. */
 const WORKER_URL = window.TEST_URL ?? 'https://speicher.rjtp6r9s9h.workers.dev/';
 const P={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',plan:'M5 4h14v17H5zM9 2v4M15 2v4M9 11h6M9 15h4',fire:'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 2-4 1-8z',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 8h6',list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',ball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 3 12 3 17 0M3.5 15c5-3 12-3 17 0',jar:'M7 3h10v4H7zM6 7h12l1 3v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9zM5 13h14',knead:'M4 12h16a8 8 0 0 1-16 0zM12 12V8a2 2 0 1 1 2-2M8 21h8',temp:'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 10v7',scale:'M4 21h16l-2-11H6zM7 10a5 5 0 0 1 10 0M12 17l2-3',check:'M4 12l5 5L20 6',star:'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z',cart:'M3 4h2l2.500 11h10L20 7H6M9 20h.01M17 20h.01',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',share:'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',big:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',shift:'M4 8h13l-3-3M20 16H7l3 3',eye:'M2 12c4-7 16-7 20 0-4 7-16 7-20 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',plus:'M12 5v14M5 12h14',save:'M12 3v12M8 11l4 4 4-4M4 17v4h16v-4',r:'M9 5l7 7-7 7',x:'M6 6l12 12M18 6L6 18',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',ppl:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20c0-8 14-8 14 0M17 11a3 3 0 0 0 0-6M19 20c0-3-1-5-3-6',cup:'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8',tab:'M3 5h18v14H3zM3 10h18M9 5v14',tree:'M4 5h5v5h6M4 19h5v-5h6v-4M15 12h5',rule:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',dice:'M4 4h16v16H4zM8 8h.01M16 16h.01M12 12h.01'};
@@ -143,10 +143,10 @@ const HU = (() => {
     geaendert(true); hinein(); zu(); zeig('sam'); melden('Eingelesen');
   }
 
-  /* Beim Runterziehen zeigt iOS die Farbe von <html>: oben die des Farbstreifens (wie Listen und Recipes), weiter unten die der Seite */
+  /* Beim Runterziehen zeigt iOS die Farbe von <body> (deckt es, zählt <html> nicht; darum malt #app den Seitengrund; breiter als #app nie färben): oben die des Farbstreifens (wie Listen und Recipes), weiter unten die der Seite */
   function zugFarbe(){
-    const h = document.documentElement, f = scrollY <= Math.max(0, (h.scrollHeight - innerHeight) / 2) ? getComputedStyle(document.getElementById('oben')).backgroundColor : '';
-    if (h.dataset.zug !== f) { h.dataset.zug = f; h.style.backgroundColor = f; }
+    const h = document.documentElement, f = innerWidth <= 480 && scrollY <= Math.max(0, (h.scrollHeight - innerHeight) / 2) ? getComputedStyle(document.getElementById('oben')).backgroundColor : '';
+    if (h.dataset.zug !== f) { h.dataset.zug = f; h.style.backgroundColor = document.body.style.backgroundColor = f; }
   }
   addEventListener('scroll', zugFarbe, { passive: true }); addEventListener('resize', zugFarbe); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', zugFarbe);
   /* ---------- Seiten ---------- */

@@ -22,7 +22,8 @@ als Karte von unten, Leiste unten (Start ganz links). Kein Durchscrollen.
   Farbstreifen `#oben` gehören zusammen. **Nie `apple-mobile-web-app-status-bar-style: black-translucent`** (am iPhone des Nutzers ausprobiert:
   heller Schleier über dem Kopf) und `#oben` immer **höher als 10px**, deckend, volle Breite, **nichts Festes darüber, auch nicht unsichtbar** (`#dim`, `#dlg` beginnen darum erst darunter): nur dann malt iOS die Fläche hinter der Uhr in
   dieser Farbe statt zu verwischen (Regeln: github.com/rexdotsh/ios-pwa-top-blur). Den Statusleisten-Stil liest iOS nur beim Ablegen.
-  Uhr-Fläche am iPhone bestätigt (27.12.2026). `zugFarbe`: Farbe beim Runterziehen = Farbe von `<html>`, oben wie der Streifen.
+  Uhr-Fläche am iPhone bestätigt (27.12.2026). `zugFarbe`: Farbe beim Runterziehen = Farbe von `<body>`
+  (nur `<html>` zu färben half am iPhone nicht), oben wie der Streifen; den Seitengrund malt darum `#app`.
 - Kalender: Safari = Download, Home-Bildschirm = Teilen-Leiste (am iPhone mit der alten App geprüft).
 - Ein Pizzateig und ein Brot dürfen gleichzeitig laufen, je Art nur einer.
 - Speicher: `backen_pizza` (Rezepte), `_last` (Plan, laufender Teig), `_log`; `backen_brot`, `_rez`, `_log`.
