@@ -61,7 +61,7 @@ h2{font-size:20px;font-weight:800;margin:22px 0 10px}
 /* Kopf */
 .hero .top{align-items:center;z-index:2}.hero .top span:not(.dot){flex:1}.hero .big{display:block;text-align:left;max-width:78%;overflow-wrap:anywhere}.hero .big svg{width:22px;height:22px;opacity:.75;vertical-align:.1em}
 .hero .big.s{font-size:32px}.hero .big.xs{font-size:25px;line-height:1.12;max-width:90%}.hero .ph i{overflow:hidden}.hero p.kl{margin-top:8px;font-weight:500}.hero .z{font-size:20px;font-weight:800;margin-top:8px}
-.stop{display:flex;align-items:center;justify-content:space-between}.pill.hell{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.stop{padding-top:10px;display:flex;align-items:center;justify-content:space-between}.pill.hell{background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .pick em{max-width:52%}
 .achtung{display:flex;width:100%;align-items:center;gap:10px;background:light-dark(#fff1dc,#3d2a12);color:light-dark(#6b3300,#ffd9a8);border-radius:18px;padding:12px 14px;margin-bottom:10px;font-weight:650;line-height:1.3;min-height:52px}.achtung span{flex:1}
 .mahn{padding:14px 16px}.mahn p{margin:0 0 4px}
@@ -116,11 +116,12 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.ing
 .pick.pizza{background:#c2301c}.pick.brot{background:#7a4218}
 .hero .big.xs{max-width:78%}
 .logrow:has(.erst){flex-wrap:wrap}.logrow:has(.erst) .r{flex:1 1 calc(100% - 66px)}.logrow .erst{margin-left:auto}
-/* iPhone vom Home-Bildschirm: Platz für Uhr (oben) und Home-Strich (unten). Fester Farbstreifen hinter der Uhr, sonst legt iOS dort
-   einen hellen, verschwommenen Streifen über den Kopf. Gleiche Einstellung wie in alerts_web (viewport-fit=cover, black-translucent). */
+/* iPhone vom Home-Bildschirm: Platz für Uhr (oben) und Home-Strich (unten). */
 :root{--so:env(safe-area-inset-top,0px);--su:env(safe-area-inset-bottom,0px)}
-/* mindestens 8px: Hat iOS die alte Statusleiste gemerkt, ist --so 0, und es färbt die Fläche hinter der Uhr nach diesem Streifen */
-#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:max(8px,var(--so));background:var(--a);pointer-events:none}
+/* Uhr oben: Seit iOS 26 legt das iPhone dort einen verschwommenen Schleier hin, außer es findet am oberen Rand ein festes, deckendes Element
+   über die ganze Breite mit MEHR als 10px Höhe — dann malt es die Fläche in dessen Farbe. Nur ohne black-translucent. Quelle:
+   github.com/rexdotsh/ios-pwa-top-blur. --so ist dabei 0, der Rest rechnet trotzdem damit (ältere Symbole, Safari). */
+#oben{position:fixed;z-index:6;top:0;left:0;right:0;height:max(12px,var(--so));background:var(--a);pointer-events:none}
 #app{padding-top:var(--so);padding-bottom:calc(92px + var(--su))}
 .hero{margin-top:calc(-1*var(--so));padding-top:calc(16px + var(--so))}.hero .art{top:calc(var(--so) - 34px)}
 #sheet{max-height:min(88dvh,calc(100dvh - var(--so) - 24px))}#sb{padding-bottom:calc(32px + var(--su))}#toast{bottom:calc(96px + var(--su))}

@@ -33,6 +33,9 @@ const alleKarten = async (p, wo) => { for (const k of await p.$$eval("#m [data-s
 try {
   /* ---------- Start ---------- */
   const p = await handy(); await bild(p, "start"); await breit(p, "Start");
+  // Uhr am iPhone: fester, deckender Streifen über 10px, kein black-translucent (sonst legt iOS einen Schleier darüber)
+  ok(await p.evaluate(() => { const o = document.getElementById("oben"), r = o.getBoundingClientRect(), c = getComputedStyle(o); return c.position === "fixed" && r.top === 0 && r.height > 10 && r.width >= innerWidth && /^rgb\(/.test(c.backgroundColor) && !document.querySelector("[content=black-translucent]"); }), "Farbstreifen hinter der Uhr");
+  for (const so of ["0px", "62px"]) ok(await p.evaluate(so => { document.documentElement.style.setProperty("--so", so); const r = document.querySelector("[data-s=cloud]").getBoundingClientRect(), o = document.getElementById("oben").getBoundingClientRect(); document.documentElement.style.removeProperty("--so"); return r.top >= o.bottom; }, so), "Wolke nicht unter dem Farbstreifen " + so);
   ok(/Pizza/.test(await seite(p)) && /Brot/.test(await seite(p)), "Auswahl Pizza oder Brot");
   ok(await p.evaluate(() => !localStorage.getItem("backen_konto_v1")), "Frische App legt kein Cloud-Konto an");
   /* ---------- Pizza planen ---------- */
