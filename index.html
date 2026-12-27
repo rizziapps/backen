@@ -52,7 +52,7 @@
   <div id="genOut"></div>
 </div>
 
-<div class="pane" data-pane="teig" data-i="ball" data-t="Teig">
+<div class="pane" data-pane="teig" data-i="ball" data-t="Pizzen">
   <div class="box">
     <label class="f z"><span class="lab">Ballen</span><input type="number" inputmode="decimal" id="n" min="1" max="40" step="1"></label>
     <label class="f z"><span class="lab">Gewicht je Ballen, g <b id="bwHint"></b></span><input type="number" inputmode="decimal" id="bw" min="80" max="1500" step="5" data-um="10"></label>
@@ -103,7 +103,10 @@
     <p class="nt">Farbe = Temperatur, blau kalt bis rot warm.</p></div></details>
 </div>
 
-<div class="pane" data-pane="ein" data-i="eye" data-t="Einschätzung"><div id="msgs"></div><div class="box" id="indices"></div>
+<div class="pane" data-pane="lauf" data-i="temp" data-t="Teig jetzt"><div id="runDone"></div><div class="status" id="runStatus"></div><div id="runNow"></div></div>
+
+<!-- data-mit: steht auch unten in diesen Karten (Tab-Karte) -->
+<div class="pane" data-pane="ein" data-mit="plan-abl run-lauf" data-i="eye" data-t="Passt der Plan?"><p class="lb mit">Passt der Plan?</p><div id="msgs"></div><div class="box" id="indices"></div>
   <details><summary><b>Was bedeuten die Zahlen?</b><span data-ic="r"></span></summary><div><p class="nt" id="ripeNote"></p>
   <p class="nt">Alle Werte sind kalibrierte Schätzungen, keine Messungen. Hefemengen sind Startwerte mit Bandbreite — entschieden wird am Teig. Modell: Q10 = 2,3 über 15 °C, eigene Kurve darunter, Kerntemperatur nach Newton.</p></div></details></div>
 
@@ -118,16 +121,14 @@
 
 <div class="pane" data-pane="link" data-i="share" data-t="Plan teilen"><p class="nt">Der Link öffnet genau diesen Plan. Ein laufender Teig wird nicht mitgeschickt.</p><button class="go" id="linkBtn" data-ic="share">Link teilen</button></div>
 
-<div class="pane" data-pane="lauf" data-i="temp" data-t="So steht der Teig"><div id="runDone"></div><div class="status" id="runStatus"></div><div id="runNow"></div></div>
-
-<div class="pane" data-pane="um" data-i="shift" data-t="Umplanen">
+<div class="pane" data-pane="um" data-i="shift" data-t="Backzeit ändern">
   <p class="nt">Der Termin wackelt oder Du hast später geknetet als geplant? Neue Zeit eintragen. Der Rechner verrechnet, was bis jetzt an Gärung gelaufen ist, und sagt, wie es weitergeht.</p>
   <div class="box"><label class="f v"><span class="lab">Geknetet am</span><input type="datetime-local" id="realStart"></label>
   <label class="f v"><span class="lab">Neue Backzeit</span><input type="datetime-local" id="newBake"></label></div>
   <div id="replanOut"></div>
 </div>
 
-<div class="pane" data-pane="fert" data-i="eye" data-t="Fertig oder nicht?">
+<div class="pane" data-pane="fert" data-i="eye" data-t="Ist er fertig?">
   <p class="lb gut">Backbereit</p><ul class="check ok">
     <li>Fingerdruck federt langsam und unvollständig zurück</li><li>Oberfläche leicht gewölbt, glatt, kleine Blasen sichtbar</li><li>Ballen lässt sich ohne starkes Zurückschnappen öffnen</li><li>Weich und elastisch, nicht klebrig-schmierig</li></ul>
   <p class="lb">Noch nicht so weit</p><ul class="check">
@@ -173,7 +174,7 @@
   <div id="impOut"></div>
 </div>
 
-<div class="pane" data-pane="bteig" data-i="scale" data-t="Teig">
+<div class="pane" data-pane="bteig" data-i="scale" data-t="Mehlmenge">
   <div class="box"><label class="f z"><span class="lab">Mehl gesamt, g</span><input id="flour" type="number" inputmode="decimal" min="200" max="3000" step="50"></label></div>
   <div class="box"><table class="ing" id="ingTable"></table></div>
 </div>
@@ -200,7 +201,7 @@
   <div class="box" id="weekBox"></div>
 </div>
 
-<div class="pane" data-pane="lauf" data-i="shift" data-t="Stand und Korrektur"><div id="runBox"></div></div>
+<div class="pane" data-pane="lauf" data-i="shift" data-t="Brot jetzt"><div id="runBox"></div></div>
 <div class="pane" data-pane="rabl" data-i="list" data-t="Ablauf"><div class="box steps" id="runSteps"></div><button class="go l" data-kal data-ic="cal">In den Kalender</button></div>
 
 <div class="pane" data-pane="bbew" data-i="star" data-t="Wie war’s?">

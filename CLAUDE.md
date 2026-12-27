@@ -28,6 +28,9 @@ als Karte von unten, Leiste unten (Start ganz links). Kein Durchscrollen.
 - Ein Pizzateig und ein Brot dürfen gleichzeitig laufen, je Art nur einer.
 - Speicher: `backen_pizza` (Rezepte), `_last` (Plan, laufender Teig), `_log`; `backen_brot`, `_rez`, `_log`.
 - Umzug: Sicherungsdatei der alten Apps unter Speicherung → Sicherungsdatei laden. Zweimal laden verdoppelt nichts.
+- Kacheln (vom Nutzer nach Vorher-Nachher-Bildern bestätigt, 27.12.2026): Pizza → Planen in drei Gruppen „Dein Plan“, „Das kommt heraus“, „Dazu“;
+  klein steht der Name, groß die Antwort, und die Karte heißt wie die Kachel. „Gärplan“ bleibt so (nicht „Gehzeit“). „Passt der Plan?“ ist nur
+  bei Hinweisen eine Kachel, sonst steht sie unten in Ablauf (Planen) und Teig jetzt (Backen), `data-mit`. Brot: Essenszeit nur im Kopf.
 - App-Symbol (vom Nutzer bestätigt, 27.12.2026): links Pizza, rechts Brot, weil beides drin ist.
 
 ## Cloud

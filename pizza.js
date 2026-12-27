@@ -716,7 +716,7 @@ function render(){
     const isNow = isRun && nowMs >= s.t.getTime() && (!next || nowMs < next.t.getTime()) &&
                   nowMs >= ref.getTime() && nowMs <= bakeShown.getTime()+3600e3;
     const knead = !s.knead || !isRun ? "" : '<small class="sg">Geknetet '+fmtWhen(start, ref)+' — ab hier rechnet die App mit der echten Uhrzeit. '+
-        'Stimmt sie nicht, unter Umplanen korrigieren.</small>';
+        'Stimmt sie nicht, unter „Backzeit ändern“ korrigieren.</small>';
     return { k: isNow ? "now" : isRun && next && nowMs >= next.t.getTime() ? "done" : "",
              zeit: WD[s.t.getDay()]+" "+fmtClock(s.t), titel: s.title, text: (s.sub||"")+knead };
   }));
@@ -725,7 +725,7 @@ function render(){
     'Du hast <b>'+fmtH(Math.abs(versatz))+(versatz > 0 ? " später" : " früher")+'</b> geknetet als geplant. '+
     'Der Ablauf zeigt das Rezept unverändert, nur um '+fmtH(Math.abs(versatz))+' verschoben — fertig wärst Du damit '+
     'um <b>'+fmtWhen(bakeShown, ref)+'</b> statt um '+fmtWhen(bake, ref)+'.<br>'+
-    'Willst Du bei <b>'+fmtWhen(bake, ref)+'</b> bleiben, steht in <b>Umplanen</b>, wie Du die '+
+    'Willst Du bei <b>'+fmtWhen(bake, ref)+'</b> bleiben, steht in <b>Backzeit ändern</b>, wie Du die '+
     fmtH(Math.abs(versatz))+' in der Kühlphase auffängst.</span></div>';
 
 
@@ -1749,7 +1749,8 @@ const tagZeit = d => WD[d.getDay()]+", "+fmtClock(d);
 const balken = c => '<div class="ph" role="img" aria-label="'+c.phases.map(p => fmtH(p.h)+" bei "+num(p.t,0)+" Grad").join(", dann ")+'">'+c.phases.map(p =>
   '<i style="flex:'+Math.max(p.h, c.totalH*0.13)+' 1 0;background:'+(p.t <= 12 ? "#a9d8f5" : p.t <= 18 ? "#d6e3b5" : "#ffc27a")+'">'+(p.h > c.totalH*0.45 ? fmtH(p.h)+" bei "+num(p.t,0)+" °C" : num(p.h, p.h%1 ? 1 : 0)+" h")+'</i>').join("")+'</div>';
 function hinweise(c, st, isRun){ const m = messages(c, st, isRun); return { bad:m.filter(x=>x[0]==="bad").length, alle:m.filter(x=>x[0]==="bad"||x[0]==="warn").length }; }
-const einText = h => h.alle ? h.alle+(h.alle === 1 ? " Hinweis" : " Hinweise") : "Plan ist stimmig";
+/* Nur eine Kachel, wenn es etwas zu sagen gibt; sonst steht „Passt der Plan?“ unten in Ablauf bzw. Teig jetzt (data-mit) */
+const planKachel = (n, breit) => n > 0 ? HU.kachel("ein","eye","Passt der Plan?",n+(n === 1 ? " Hinweis" : " Hinweise"),breit) : "";
 function kurz(){
   if(!S.run) return "Nächster Plan: "+tagZeit(new Date(S.bake));
   const v = RUN || runView(S.run), late = v.start.getTime() + v.c.late*3600e3;
@@ -1769,28 +1770,28 @@ function seite(tab){
     const hero = durch ? kopf("Backfenster ist vorbei", HU.gross("Wie war er?"), '<button class="go wh" data-s="bew">Teig bewerten</button>')
       : kopf(nx ? "Als Nächstes" : "Jetzt", HU.gross(nx ? nx.title : "Backen"), (nx ? '<div class="z">'+tagZeit(nx.t)+' · '+countdown(nx.t-now)+'</div>' : '<div class="z">Fenster bis '+tagZeit(new Date(late))+'</div>')+HU.knopf("kueche","big","Küchenmodus","wh"));
     return hero+(Math.abs(v.versatz) >= 0.25 ? HU.achtung("um", fmtH(Math.abs(v.versatz))+(v.versatz > 0 ? " später" : " früher")+" geknetet als geplant. Fertig "+tagZeit(v.bakeShown)+" statt "+tagZeit(v.bake)+".") : "")+'<div class="grid">'+
-      K("lauf","temp","So steht der Teig",num(q.share,0)+" %, "+num(q.done.endT,0)+" °C")+K("abl","list","Ablauf","Backen "+tagZeit(v.bakeShown))+
-      K("um","shift","Termin ändern","Umplanen")+K("fert","eye","Am Teig prüfen","Fertig oder nicht?")+
-      K("zut","scale","Zutaten",Math.round(c.total)+" g Teig")+K("ein","rule","Einschätzung",einText(h))+
-      K("bew","star","Eintragen und abschließen","Gebacken?",1)+'</div>';
+      K("lauf","temp","Teig jetzt",num(q.share,0)+" % gegangen")+K("abl","list","Ablauf",nx ? "Weiter "+tagZeit(nx.t) : "Backen")+
+      K("um","shift","Backzeit ändern",tagZeit(v.bakeShown))+K("fert","eye","Ist er fertig?","So erkennst Du es")+
+      K("zut","scale","Zutaten",Math.round(c.total)+" g Teig",!h.alle)+planKachel(h.alle)+
+      K("bew","star","Gebacken?","Bewerten und abschließen",1)+'</div>';
   }
   const c = calc(S), bake = new Date(S.bake), start = new Date(bake - c.totalH*3600e3), erst = new Date(start - c.prefH*3600e3);
   const h = hinweise(c, S, false), vor = PRESETS.find(p => p.key === vorlageKey());
-  const spaet = erst < Date.now() - 5*60e3 && !(S.run && S.run.bake0 === S.bake), andere = h.bad - (spaet ? 1 : 0);
+  const spaet = erst < Date.now() - 5*60e3 && !(S.run && S.run.bake0 === S.bake), andere = h.bad - (spaet ? 1 : 0), kalt = c.phases.reduce((a,p) => a + (p.t <= 12 ? p.h : 0), 0);
   return kopf("Backen am", HU.gross(isNaN(bake) ? "Zeit wählen" : tagZeit(bake), "zeit"), balken(c)+'<div class="tm"><span>'+(c.prefH ? "Vorteig " : "Kneten ")+tagZeit(erst)+'</span><span>Backen</span></div>')+
     (spaet ? HU.achtung("zeit","Für diese Uhrzeit hättest Du schon anfangen müssen. Tippe hier für eine spätere Zeit oder einen kürzeren Plan.") : "")+
-    (andere > 0 ? HU.achtung("ein", andere === 1 ? "Mit dem Plan stimmt etwas nicht. Ansehen" : andere+" Dinge am Plan stimmen nicht. Ansehen") : "")+'<div class="grid">'+
-    K("vor","book","Vorlage",vor ? vor.name.replace(/ · .*/,"") : "Eigener Plan")+K("teig","ball","Teig",c.n+" × "+Math.round(c.bw)+" g, "+num(c.h, c.h%1 ? 1 : 0)+" %")+
-    K("gaer","temp","Gärplan",c.phases.length+(c.phases.length === 1 ? " Phase, " : " Phasen, ")+fmtH(c.totalH))+
-    K("zut","scale","Zutaten",c.pf.type === "sour" ? fmtG(c.pf.weight)+" Anstellgut" : fmtG(c.yOv || c.yG)+" Hefe")+
-    K("knet","knead","Kneten",fmtMin(mixTotal()))+K("vort","jar","Vorteig",c.pf.type === "none" ? "Ohne" : c.pf.name)+
-    K("abl","list","Ablauf",(c.prefH ? "Start " : "Kneten ")+tagZeit(erst))+K("ein","eye","Einschätzung",einText(h))+
-    K("bel","cart","Belag und Einkauf","für "+c.n)+K("link","share","Als Link","Plan teilen")+'</div>'+
-    HU.knopf("geknetet","check","Jetzt geknetet")+'<p class="nt">Tippen, sobald der Teig aus der Maschine kommt. Schon länger her? Trotzdem tippen und unter Umplanen die Uhrzeit ändern.</p>';
+    (andere > 0 ? HU.achtung("ein", andere === 1 ? "Mit dem Plan stimmt etwas nicht. Ansehen" : andere+" Dinge am Plan stimmen nicht. Ansehen") : "")+
+    '<h2 class="gl">Dein Plan</h2><div class="grid">'+K("vor","book","Vorlage",vor ? vor.name.replace(/ · .*/,"") : "Eigener Plan",1)+
+    K("teig","ball","Pizzen",c.n+" × "+Math.round(c.bw)+" g")+K("gaer","temp","Gärplan",fmtH(c.totalH)+(kalt ? kalt < c.totalH ? ", "+num(kalt, kalt%1 ? 1 : 0)+" h kalt" : ", alles kalt" : ""))+
+    K("vort","jar","Vorteig",c.pf.type === "none" ? "Ohne" : c.pf.name)+K("knet","knead","Kneten",fmtMin(mixTotal()))+'</div>'+
+    '<h2 class="gl">Das kommt heraus</h2><div class="grid">'+K("zut","scale","Zutaten",c.pf.type === "sour" ? fmtG(c.pf.weight)+" Anstellgut" : fmtG(c.yOv || c.yG)+" Hefe")+
+    K("abl","list","Ablauf",(c.prefH ? "Start " : "Kneten ")+tagZeit(erst))+(andere > 0 ? "" : planKachel(h.alle - (spaet ? 1 : 0), 1))+'</div>'+
+    '<h2 class="gl">Dazu</h2><div class="grid">'+K("bel","cart","Belag und Einkauf","für "+c.n)+K("link","share","Als Link","Plan teilen")+'</div>'+
+    HU.knopf("geknetet","check","Jetzt geknetet")+'<p class="nt">Tippen, sobald der Teig aus der Maschine kommt. Schon länger her? Trotzdem tippen und unter „Backzeit ändern“ die Uhrzeit eintragen.</p>';
 }
 function sub(k){
   const v = VIEW === "run" && RUN ? RUN : null, c = v ? v.c : calc(S);
-  return ({ teig:Math.round(c.total)+" g zusammen", zut:c.n+" × "+Math.round(c.bw)+" g", gaer:fmtH(c.totalH)+(c.prefH ? " + "+fmtH(c.prefH)+" Vorteig" : ""), abl:"Antippen zeigt, wie es geht",
+  return ({ teig:Math.round(c.total)+" g Teig, "+num(c.h, c.h%1 ? 1 : 0)+" % Wasser", zut:c.n+" × "+Math.round(c.bw)+" g", gaer:fmtH(c.totalH)+(c.prefH ? " + "+fmtH(c.prefH)+" Vorteig" : ""), abl:"Antippen zeigt, wie es geht",
     zeit:"Der Plan rechnet von hier zurück", knet:MIXNAME, vort:c.pf.name, bel:"für "+c.n+" Pizzen", lauf:"geknetet "+(v ? tagZeit(v.start) : ""), vor:"Ein Tipp stellt alles ein", rez:"Antippen lädt den Plan" })[k];
 }
 

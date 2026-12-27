@@ -47,8 +47,10 @@ try {
   await p.evaluate(() => scrollTo(0, 9999)); await p.waitForTimeout(150); ok((await zug())[0] === "", "unten wieder Seitenfarbe"); await p.click("[data-tab=start]");
   /* ---------- Pizza planen ---------- */
   await p.click("[data-art=pizza]"); await bild(p, "pizza-planen"); await breit(p, "Pizza planen"); await alleKarten(p, "pizza-planen");
+  ok(await p.locator("#m .gl").count() === 3 && await p.locator("#m .tile[data-s=ein]").count() === 0, "Drei Gruppen, ohne Hinweis keine Plan-Kachel");
+  await auf(p, "abl"); ok(/Passt der Plan\?[^]*Plan sieht stimmig aus[^]*Gesamtgare/.test(await karte(p)), "Einschätzung steht unten im Ablauf"); await zu(p);
   await auf(p, "vor"); await p.click("[data-preset=nap48]"); ok(/Napoletana 48 h/.test(await seite(p)), "Vorlage steht auf der Kachel");
-  ok(/6 × 260 g, 63 %/.test(await seite(p)), "Vorlage setzt den Teig");
+  ok(/6 × 260 g[^]*48 h, 42 h kalt/.test(await seite(p)), "Vorlage setzt den Teig");
   await auf(p, "teig"); await p.click("#sb #bw"); await p.keyboard.press("Control+A"); await p.keyboard.type("280"); ok(await p.evaluate(() => document.activeElement.id === "bw" && document.activeElement.value === "280"), "Tippen verliert den Fokus nicht");
   await p.click("#sb label:has(#n) [data-schritt='1']"); ok(await p.inputValue("#sb #n") === "7", "Plus-Knopf zählt hoch"); await zu(p); ok(/7 × 280 g/.test(await seite(p)), "Kachel folgt der Eingabe");
   await auf(p, "gaer"); const ph = p.locator("#sb .ph[data-k=h]").nth(1); await ph.click(); await p.keyboard.press("Control+A"); await p.keyboard.type("30"); ok(await p.evaluate(() => document.activeElement.value === "30"), "Gärphase tippen, Fokus bleibt");
@@ -57,7 +59,7 @@ try {
   await auf(p, "vort"); await p.click("#sb [data-pf=none]"); await zu(p);
   await auf(p, "knet"); await p.selectOption("#sb .mx[data-k=k] >> nth=0", "rest"); ok(await p.isDisabled("#sb .mx[data-k=st] >> nth=0"), "Rast hat keine Striche"); await p.selectOption("#sb .mx[data-k=k] >> nth=0", "mix"); await zu(p);
   await auf(p, "zut"); await p.click("#sb #yOv"); await p.keyboard.type("0.5"); ok(/statt/.test(await karte(p)) && await p.evaluate(() => document.activeElement.id === "yOv"), "Eigene Hefemenge verschiebt das Fenster"); await p.click("#sb #yOvReset"); ok(!/statt/.test(await karte(p)), "Zurück zum Vorschlag"); await zu(p);
-  await auf(p, "zeit"); await p.click("[data-genh='24']"); ok(await p.locator("#sb .gen").count() === 3, "Planvorschläge für 24 h"); await bild(p, "vorschlaege", true); await p.click("[data-gen='0']"); await p.waitForTimeout(50); ok(/2 Phasen, 24 h/.test(await seite(p)), "Vorschlag übernommen"); 
+  await auf(p, "zeit"); await p.click("[data-genh='24']"); ok(await p.locator("#sb .gen").count() === 3, "Planvorschläge für 24 h"); await bild(p, "vorschlaege", true); await p.click("[data-gen='0']"); await p.waitForTimeout(50); ok(/24 h, 20,5 h kalt/.test(await seite(p)), "Vorschlag übernommen"); 
   await auf(p, "zeit"); await setz(p, "bake", "2027-01-13T20:00"); await zu(p); ok(/schon anfangen müssen/.test(await seite(p)), "Zu knappe Zeit wird gemeldet"); await bild(p, "zu-spaet");
   await auf(p, "vor"); await p.click("[data-preset=nap24a]"); ok(!/schon anfangen/.test(await seite(p)), "Vorlage zieht die Backzeit nach");
   await auf(p, "abl"); await p.click("#sb #steps summary >> nth=0"); ok(/Schüttwasser/.test(await karte(p)), "Schritt aufklappen"); await p.clock.runFor(31000); ok(/Schüttwasser/.test(await karte(p)), "Bleibt nach 30 s offen");
@@ -67,7 +69,7 @@ try {
   await p.click("#sb [data-drop]"); await bild(p, "nachfrage"); await nein(p); ok(await p.locator("#sb [data-load]").count() === 1, "Abbrechen löscht nicht"); await p.click("#sb [data-drop]"); await ja(p); ok(await p.locator("#sb [data-load]").count() === 0, "Rezept gelöscht");
   await p.fill("#sb #recName", "Freitag"); await p.keyboard.press("Enter"); await zu(p); await tab(p, "plan"); await auf(p, "vor"); await p.click("[data-preset=teglia]"); await tab(p, "sam"); await auf(p, "rez"); await p.click("[data-load=Freitag]"); ok(/6 × 250 g/.test(await seite(p)), "Rezept laden");
   /* ---------- Pizza backen ---------- */
-  await p.click("[data-x=geknetet]"); ok(/ALS NÄCHSTES/i.test(await seite(p)), "Teig läuft"); await bild(p, "pizza-laeuft"); await breit(p, "Pizza läuft"); await alleKarten(p, "pizza-laeuft");
+  await p.click("[data-x=geknetet]"); ok(/ALS NÄCHSTES/i.test(await seite(p)), "Teig läuft"); ok(/% gegangen/.test(await seite(p)), "Teig jetzt"); await auf(p, "lauf"); ok(/Läuft seit[^]*Passt der Plan\?[^]*Reifegrad/i.test(await karte(p)), "Einschätzung unter Teig jetzt"); await zu(p); await auf(p, "abl"); ok(!/Passt der Plan/.test(await karte(p)), "dort nicht doppelt"); await zu(p); await bild(p, "pizza-laeuft"); await breit(p, "Pizza läuft"); await alleKarten(p, "pizza-laeuft");
   await p.click("[data-x=kueche]"); ok(/noch \d/.test(await p.innerText("#kin")) && /Zutaten/i.test(await p.innerText("#kin")), "Küchenmodus"); await bild(p, "pizza-kueche"); await p.click("[data-kzu]");
   await auf(p, "um"); await setz(p, "realStart", "2027-01-13T14:10"); ok(/3 h/.test(await karte(p)) && await p.locator("#sb #replanApply").count() === 1, "Umplanen schlägt etwas vor"); await bild(p, "umplanen", true); await p.click("#sb #replanApply"); await p.waitForTimeout(50);
   ok(!/geknetet als geplant/.test(await seite(p)), "Nach Übernehmen keine Abweichung mehr"); ok((await lies(p, "backen_pizza_last")).run.orig, "Ursprünglicher Plan bleibt");

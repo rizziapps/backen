@@ -1256,8 +1256,8 @@ function seite(tab){
         (cur.sign ? '<p class="kl">Weiter, wenn: '+esc(cur.sign)+'</p>' : "")+bar+HU.knopf("fertig","check","Erledigt","wh"));
       if(r.eatAt){ const age = (r.eatAt - end.t)/H; if(age < r.eat[0] || age > r.eat[1]) warn = HU.achtung("lauf", age < r.eat[0] ? "Zum Essen "+fmtWhen(r.eatAt)+" wird es so zu frisch." : "Zum Essen "+fmtWhen(r.eatAt)+" ist das Brot schon "+fmtH(age)+" alt."); }
     }
-    return hero+warn+'<div class="grid">'+K("lauf","shift",fin ? "Stand und Korrektur" : "Aus dem Ofen etwa",fin ? "Etwas ändern" : spanne(end.t))+K("rabl","list","Ablauf",n+" von "+r.steps.length+" erledigt")+
-      K("rzut","scale","Zutaten",fmtG(r.flour)+" Mehl")+glas+(fin ? K("bbew","star","Eintragen und abschließen","Wie war’s?",1) : "")+'</div>'+(fin ? "" : HU.knopf("kueche","big","Küchenmodus","l"));
+    return hero+warn+(fin ? "" : HU.knopf("kueche","big","Küchenmodus","l"))+'<div class="grid">'+K("lauf","shift","Brot jetzt",fin ? "Etwas ändern" : "Fertig ≈ "+spanne(end.t))+K("rabl","list","Ablauf",n+" von "+r.steps.length+" erledigt")+
+      K("rzut","scale","Zutaten",fmtG(r.flour)+" Mehl")+glas+(fin ? K("bbew","star","Eintragen und abschließen","Wie war’s?",1) : "")+'</div>';
   }
   const tpl = recipeById(S.tpl) || TPL[0], st = PLAN.steps, tl = PLAN.tl, end = tl[tl.length-1], sour = st.some(s => s.sour);
   const ds = st.map((s,i) => i < st.length-1 ? (tl[i+1].t - tl[i].t)/H : 0), tot = ds.reduce((a,x) => a+x, 0) || 1;
@@ -1267,13 +1267,13 @@ function seite(tab){
     (eatT && !(S.sel && S.sel.tpl === tpl.id) ? HU.achtung("ess", GEN.length ? GEN.length+(GEN.length === 1 ? " Weg" : " Wege")+" zu dieser Essenszeit. Such Dir einen aus." : "Zu dieser Zeit geht es nicht auf. Ansehen, was ginge.") : "")+
     (clash ? HU.achtung("babl", clash === 1 ? "Ein Handgriff fällt in Arbeit oder Schlaf." : clash+" Handgriffe fallen in Arbeit oder Schlaf.") : "")+
     (fed === null && sour ? HU.achtung("anst","Wann hast Du das Anstellgut zuletzt gefüttert?") : "")+'<div class="grid">'+
-    K("brez","book","Rezept",esc(tpl.name),1)+K("ess","clock","Wann essen?",eatT ? tagZeit(eatT) : "Zeit wählen")+K("bteig","scale","Teig",fmtG(S.flour)+" Mehl")+
-    K("babl","list","Ablauf",st.length+" Schritte, "+fmtH(Math.round(tot)))+glas+K("woche","cal","Arbeit und Schlaf","Meine Woche",1)+'</div>'+
+    K("brez","book","Rezept",esc(tpl.name),1)+K("bteig","scale","Mehlmenge",fmtG(S.flour))+
+    K("babl","list","Ablauf",st.length+" Schritte, "+fmtH(Math.round(tot)))+glas+K("woche","cal","Arbeit und Schlaf","Meine Woche")+'</div>'+
     HU.knopf("los","check","„"+esc(st[0].title)+"“ erledigt")+'<p class="nt">Tippen, wenn Du den ersten Schritt gemacht hast. Damit läuft das Brot.</p>';
 }
 function sub(k){
   const r = S.run, t = totals(k === "rzut" && r ? r.steps : PLAN.steps);
-  return ({ brez:"Antippen wählt aus", bteig:"Wasser "+Math.round(t.hyd*100)+" % vom Mehl", rzut:"Wasser "+Math.round(t.hyd*100)+" % vom Mehl", babl:"Antippen zeigt, wie es geht", rabl:"Antippen zeigt, wie es geht",
+  return ({ brez:"Antippen wählt aus", bteig:"Alle Zutaten, Wasser "+Math.round(t.hyd*100)+" % vom Mehl", rzut:"Wasser "+Math.round(t.hyd*100)+" % vom Mehl", babl:"Antippen zeigt, wie es geht", rabl:"Antippen zeigt, wie es geht",
     ess:"Die App rechnet von hier zurück", anst:"Roggen-Sauerteig im Kühlschrank", woche:"Wann kein Handgriff geht", lauf:r ? esc(r.name) : "", imp:"Mit Hilfe von Claude", bbew:r ? esc(r.name) : "" })[k];
 }
 
